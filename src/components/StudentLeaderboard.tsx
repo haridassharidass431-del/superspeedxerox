@@ -90,14 +90,14 @@ export function StudentLeaderboard({
       className="py-14 sm:py-18 bg-slate-50 border-b border-slate-200"
     >
       <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col items-center gap-4 text-center">
           <div className="space-y-2">
             <Badge variant="purpleSoft">{t.leaderboardSection.eyebrow}</Badge>
-            <h2 className="font-display text-3xl font-extrabold text-brand-navy sm:text-4xl flex items-center gap-2.5">
+            <h2 className="font-display text-3xl font-extrabold text-brand-navy sm:text-4xl flex items-center justify-center gap-2.5">
               <Trophy className="h-7 w-7 text-amber-500" />
               <span>{t.leaderboardSection.title}</span>
             </h2>
-            <p className="max-w-2xl text-slate-600">{t.leaderboardSection.subtitle}</p>
+            <p className="mx-auto max-w-2xl text-slate-600">{t.leaderboardSection.subtitle}</p>
           </div>
 
           <Button
@@ -118,14 +118,14 @@ export function StudentLeaderboard({
           </Button>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-slate-600 px-1">
           <div className="inline-flex items-center gap-1.5 font-semibold text-brand-navy">
             <Users className="h-3.5 w-3.5 text-brand-purple" />
             <span>
               {t.leaderboardSection.totalPublishedLabel}: {leaderboard.length}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5 text-slate-400" />
               {t.leaderboardSection.autoRefreshLabel}

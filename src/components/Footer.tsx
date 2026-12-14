@@ -72,6 +72,26 @@ export function Footer() {
                 <MapPin className="h-3.5 w-3.5 text-amber-400" />
                 <span>{t.brand.region} • ₹</span>
               </li>
+              <li>
+                <a
+                  href="https://artigenceaihub.netlify.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm hover:text-amber-300 transition-colors"
+                >
+                  Artigence AI Hub
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://haridealersgroup.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm hover:text-amber-300 transition-colors"
+                >
+                  Haridealers Group
+                </a>
+              </li>
             </ul>
           </div>
         </div>

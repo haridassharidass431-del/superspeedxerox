@@ -19,13 +19,29 @@ export function OffersPage() {
   const activeOffers = offers.filter((o) => o.active);
   const studentOffers = activeOffers
     .filter((o) => o.category === "STUDENT_OFFER")
-    .map((o) => ({ title: o.title, badge: o.badge, desc: o.description }));
+    .map((o) => ({
+      title: o.title,
+      badge: o.badge,
+      desc: o.description,
+      imageUrl: o.image_url,
+    }));
   const rewardOffers = activeOffers
     .filter((o) => o.category === "REWARD")
-    .map((o) => ({ title: o.title, tag: o.badge, desc: o.description }));
+    .map((o) => ({
+      title: o.title,
+      tag: o.badge,
+      desc: o.description,
+      imageUrl: o.image_url,
+    }));
 
-  const offerCards = studentOffers.length > 0 ? studentOffers : t.offersSection.cards;
-  const rewardCards = rewardOffers.length > 0 ? rewardOffers : t.offersSection.rewards;
+  const offerCards =
+    studentOffers.length > 0
+      ? studentOffers
+      : t.offersSection.cards.map((offer) => ({ ...offer, imageUrl: undefined }));
+  const rewardCards =
+    rewardOffers.length > 0
+      ? rewardOffers
+      : t.offersSection.rewards.map((reward) => ({ ...reward, imageUrl: undefined }));
 
   return (
     <div className="py-12 sm:py-16 bg-slate-50">
@@ -45,6 +61,13 @@ export function OffersPage() {
               const Icon = idx % 3 === 0 ? Sparkles : idx % 3 === 1 ? Printer : Gift;
               return (
                 <Card key={`${offer.title}-${idx}`} className="hover:shadow-md border-slate-200">
+                  {offer.imageUrl && (
+                    <img
+                      src={offer.imageUrl}
+                      alt={offer.title}
+                      className="h-48 w-full rounded-t-2xl object-cover"
+                    />
+                  )}
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
                       <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-purple text-white">
@@ -83,6 +106,13 @@ export function OffersPage() {
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {rewardCards.map((reward) => (
               <Card key={reward.title} className="bg-slate-50/70 border-slate-200">
+                {reward.imageUrl && (
+                  <img
+                    src={reward.imageUrl}
+                    alt={reward.title}
+                    className="h-40 w-full rounded-t-2xl object-cover"
+                  />
+                )}
                 <CardHeader className="pb-2">
                   <Badge variant="navySoft" className="w-fit mb-2">
                     {reward.tag}

@@ -34,6 +34,7 @@ export interface LocalOfferRecord extends OfferRow {
   badge: string;
   category: "STUDENT_OFFER" | "REWARD";
   description: string;
+  image_url?: string;
   active: boolean;
   created_at: string;
 }
@@ -269,6 +270,7 @@ export function addLocalOffer(input: {
   badge: string;
   category: "STUDENT_OFFER" | "REWARD";
   description: string;
+  imageUrl?: string;
   active: boolean;
 }): LocalOfferRecord {
   const offers = getLocalOffers();
@@ -278,6 +280,7 @@ export function addLocalOffer(input: {
     badge: input.badge.trim() || "Member Offer",
     category: input.category,
     description: input.description.trim(),
+    image_url: input.imageUrl,
     active: input.active,
     created_at: new Date().toISOString(),
   };

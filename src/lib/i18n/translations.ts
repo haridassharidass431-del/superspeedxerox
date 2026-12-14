@@ -204,7 +204,7 @@ export const translations: Record<Language, TranslationSchema> = {
         "Search your name or Membership ID below to load your Member Profile & Digital Membership Card.",
     },
     pointsSection: {
-      eyebrow: "SECTION 1 • INSTANT POINTS LOOKUP",
+      eyebrow: "INSTANT POINTS LOOKUP",
       title: "CHECK YOUR MEMBERSHIP POINTS",
       subtitle:
         "Enter your Name or Membership ID to view your approved public membership points. No password needed.",
@@ -230,7 +230,7 @@ export const translations: Record<Language, TranslationSchema> = {
       },
     },
     leaderboardSection: {
-      eyebrow: "SECTION 2 • AUTOMATIC RANKING",
+      eyebrow: "AUTOMATIC RANKING",
       title: "VIEW LEADERBOARD",
       subtitle:
         "Members are ranked automatically from highest points to lowest points. Only approved public fields appear below.",
@@ -433,7 +433,7 @@ export const translations: Record<Language, TranslationSchema> = {
         "உங்கள் டிஜிட்டல் அட்டையைக் காண கீழே உங்கள் பெயர் அல்லது Membership ID-ஐத் தேடுங்கள்.",
     },
     pointsSection: {
-      eyebrow: "பிரிவு 1 • உடனடி புள்ளிகள் தேடல்",
+      eyebrow: "உடனடி புள்ளிகள் தேடல்",
       title: "உங்கள் உறுப்பினர் புள்ளிகளைப் பாருங்கள்",
       subtitle:
         "உங்கள் பெயர் அல்லது Membership ID-ஐ உள்ளிட்டு உங்கள் தற்போதைய புள்ளிகளைப் பாருங்கள். கடவுச்சொல் தேவையில்லை.",
@@ -459,7 +459,7 @@ export const translations: Record<Language, TranslationSchema> = {
       },
     },
     leaderboardSection: {
-      eyebrow: "பிரிவு 2 • தானியங்கி தரவரிசைப் பட்டியல்",
+      eyebrow: "தானியங்கி தரவரிசைப் பட்டியல்",
       title: "VIEW LEADERBOARD",
       subtitle:
         "அதிக புள்ளிகள் பெற்ற உறுப்பினர்கள் முதல் வரிசையில் தானாக வருவார்கள். அங்கீகரிக்கப்பட்ட பொது விவரங்கள் மட்டுமே கீழே காட்டப்படும்.",

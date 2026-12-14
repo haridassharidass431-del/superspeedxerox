@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Gift, Plus, Trash2 } from "lucide-react";
+import { ChangeEvent, useRef, useState } from "react";
+import { Gift, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,12 +14,46 @@ interface AdminOffersPanelProps {
   offers: OfferRow[];
 }
 
+function processOfferImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read the selected image."));
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("Could not process the selected image."));
+        return;
+      }
+
+      const image = new Image();
+      image.onerror = () => reject(new Error("The selected file is not a valid image."));
+      image.onload = () => {
+        const maxDimension = 960;
+        const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Your browser could not process the selected image."));
+          return;
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export function AdminOffersPanel({ offers }: AdminOffersPanelProps) {
   const [title, setTitle] = useState("");
   const [badge, setBadge] = useState("Member Offer");
   const [category, setCategory] = useState<"STUDENT_OFFER" | "REWARD">("STUDENT_OFFER");
   const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [active, setActive] = useState(true);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
   );
@@ -36,20 +70,64 @@ export function AdminOffersPanel({ offers }: AdminOffersPanelProps) {
       return;
     }
 
-    const created = addLocalOffer({
-      title,
-      badge,
-      category,
-      description,
-      active,
-    });
+    let created: ReturnType<typeof addLocalOffer>;
+    try {
+      created = addLocalOffer({
+        title,
+        badge,
+        category,
+        description,
+        imageUrl: imageUrl || undefined,
+        active,
+      });
+    } catch (error) {
+      setFeedback({
+        type: "err",
+        text:
+          error instanceof DOMException && error.name === "QuotaExceededError"
+            ? "Browser storage is full. Remove some offers or choose a smaller image."
+            : "Could not save this offer. Please try a smaller image or free browser storage.",
+      });
+      return;
+    }
 
     setTitle("");
     setDescription("");
+    setImageUrl("");
+    if (imageInputRef.current) imageInputRef.current.value = "";
     setFeedback({
       type: "ok",
       text: `Published offer "${created.title}"! Check /offers to see it live.`,
     });
+  };
+
+  const handleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    if (!file) {
+      setImageUrl("");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      setFeedback({ type: "err", text: "Choose an image file." });
+      event.currentTarget.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setFeedback({ type: "err", text: "Choose an image smaller than 8 MB." });
+      event.currentTarget.value = "";
+      return;
+    }
+
+    try {
+      setImageUrl(await processOfferImage(file));
+      setFeedback(null);
+    } catch (error) {
+      setFeedback({
+        type: "err",
+        text: error instanceof Error ? error.message : "Could not process the selected image.",
+      });
+      event.currentTarget.value = "";
+    }
   };
 
   const handleDelete = (id: string, offerTitle: string) => {
@@ -104,6 +182,32 @@ export function AdminOffersPanel({ offers }: AdminOffersPanelProps) {
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-lg border border-slate-300 p-3 text-sm"
             />
+
+            <div className="space-y-2">
+              <label
+                htmlFor="offer-image"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <ImagePlus className="h-4 w-4 text-brand-purple" />
+                <span>{imageUrl ? "Change offer image" : "Add offer image (optional)"}</span>
+              </label>
+              <input
+                ref={imageInputRef}
+                id="offer-image"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="sr-only"
+              />
+              {imageUrl && (
+                <img
+                  src={imageUrl}
+                  alt="Offer preview"
+                  className="h-32 w-full rounded-lg border border-slate-200 object-cover sm:w-56"
+                />
+              )}
+              <p className="text-xs text-slate-500">Images are resized before saving (max 8 MB upload).</p>
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
@@ -176,6 +280,13 @@ export function AdminOffersPanel({ offers }: AdminOffersPanelProps) {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
                 >
                   <div className="space-y-1">
+                    {typeof offer.image_url === "string" && offer.image_url && (
+                      <img
+                        src={offer.image_url}
+                        alt={offerTitle}
+                        className="mb-3 h-24 w-36 rounded-lg border border-slate-200 object-cover"
+                      />
+                    )}
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-brand-navy">{offerTitle}</span>
                       <Badge variant="gold">{offerBadge}</Badge>
