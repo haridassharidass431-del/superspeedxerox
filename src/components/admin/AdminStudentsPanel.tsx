@@ -1,8 +1,21 @@
 import { useState } from "react";
-import { Info, Search, Users } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Plus,
+  Search,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  addLocalMember,
+  deleteLocalMember,
+  toggleLocalMemberPublish,
+} from "@/lib/store/localShopStore";
 import {
   pickFirstNumber,
   pickFirstString,
@@ -16,6 +29,15 @@ interface AdminStudentsPanelProps {
 
 export function AdminStudentsPanel({ profiles }: AdminStudentsPanelProps) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [collegeName, setCollegeName] = useState("");
+  const [village, setVillage] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [initialPoints, setInitialPoints] = useState("0");
+  const [published, setPublished] = useState(true);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(
+    null
+  );
 
   const filtered = profiles.filter((p) => {
     const q = searchTerm.trim().toLowerCase();
@@ -24,54 +46,140 @@ export function AdminStudentsPanel({ profiles }: AdminStudentsPanelProps) {
       p.id,
       pickFirstString(p, ["full_name", "name", "student_name"]),
       pickFirstString(p, ["membership_id", "member_code", "card_number"]),
-      pickFirstString(p, ["email", "mobile", "phone", "college_name"]),
+      pickFirstString(p, ["email", "mobile", "phone", "college_name", "village"]),
     ]
       .join(" ")
       .toLowerCase();
     return searchable.includes(q);
   });
 
+  const handleAddMember = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (fullName.trim().length < 2) {
+      setFeedback({ type: "err", text: "Please enter member full name (min 2 chars)." });
+      return;
+    }
+
+    const pts = Math.max(0, Math.trunc(Number(initialPoints) || 0));
+    const created = addLocalMember({
+      fullName,
+      collegeName,
+      village,
+      mobile,
+      initialPoints: pts,
+      published,
+    });
+
+    setFullName("");
+    setCollegeName("");
+    setVillage("");
+    setMobile("");
+    setInitialPoints("0");
+    setPublished(true);
+    setFeedback({
+      type: "ok",
+      text: `Added ${created.full_name} (${created.membership_id}) with ${created.points} points!`,
+    });
+  };
+
+  const handleDelete = (id: string, displayName: string) => {
+    const ok = window.confirm(`Delete member "${displayName}" (${id})?`);
+    if (!ok) return;
+    deleteLocalMember(id);
+    setFeedback({ type: "ok", text: `Deleted member "${displayName}".` });
+  };
+
   return (
     <div className="space-y-6">
-      {/* Safe Disabled Notice for Unsupported Student CRUD / Storage Upload */}
+      {/* Add Member Card */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg text-brand-navy flex items-center gap-2">
-            <Users className="h-5 w-5 text-brand-purple" />
-            <span>Member &amp; Student Profiles</span>
+            <Plus className="h-5 w-5 text-brand-purple" />
+            <span>Add New Member</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            <div>
-              <p className="font-semibold">
-                Connected to existing <code>profiles</code> table (Read-Only Safe Mode)
-              </p>
-              <p className="mt-1">
-                Direct <code>students</code> table CRUD and{" "}
-                <code>student-documents</code> Storage uploads are safely disabled because
-                those resources do not exist in the current Supabase project.
-              </p>
+          <form onSubmit={handleAddMember} className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <input
+                type="text"
+                placeholder="Member Full Name *"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
+              />
+              <input
+                type="text"
+                placeholder="College / School Name"
+                value={collegeName}
+                onChange={(e) => setCollegeName(e.target.value)}
+                className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
+              />
+              <input
+                type="text"
+                placeholder="Village / Town"
+                value={village}
+                onChange={(e) => setVillage(e.target.value)}
+                className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
+              />
+              <input
+                type="tel"
+                placeholder="Mobile Number"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value)}
+                className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
+              />
+              <input
+                type="number"
+                min={0}
+                placeholder="Initial Points"
+                value={initialPoints}
+                onChange={(e) => setInitialPoints(e.target.value)}
+                className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
+              />
             </div>
-          </div>
 
-          <div className="flex flex-wrap gap-2 opacity-60 pointer-events-none">
-            <Button type="button" disabled>
-              Create Student (Disabled)
-            </Button>
-            <Button type="button" variant="outline" disabled>
-              Upload Private Student ID (Bucket Unavailable)
-            </Button>
-          </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={published}
+                  onChange={(e) => setPublished(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-brand-purple"
+                />
+                <span>Publish on Public Leaderboard &amp; Lookup</span>
+              </label>
+
+              <Button type="submit">
+                <Plus className="h-4 w-4" />
+                <span>Add Member</span>
+              </Button>
+            </div>
+
+            {feedback && (
+              <div
+                className={`rounded-lg px-3.5 py-2.5 text-sm ${
+                  feedback.type === "ok"
+                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                    : "bg-rose-50 text-rose-800 border border-rose-200"
+                }`}
+              >
+                {feedback.text}
+              </div>
+            )}
+          </form>
         </CardContent>
       </Card>
 
-      {/* Profiles Table */}
+      {/* Members Table */}
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <CardTitle className="text-lg text-brand-navy">
-            Existing Profiles ({filtered.length})
+          <CardTitle className="text-lg text-brand-navy flex items-center gap-2">
+            <Users className="h-5 w-5 text-brand-purple" />
+            <span>Members ({filtered.length})</span>
           </CardTitle>
 
           <div className="relative">
@@ -80,7 +188,7 @@ export function AdminStudentsPanel({ profiles }: AdminStudentsPanelProps) {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search profiles..."
+              placeholder="Search name, ID, village..."
               className="h-9 rounded-lg border border-slate-300 pl-8 pr-3 text-xs"
             />
           </div>
@@ -88,20 +196,21 @@ export function AdminStudentsPanel({ profiles }: AdminStudentsPanelProps) {
 
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
+            <table className="w-full min-w-[700px] text-left text-xs sm:text-sm">
               <thead className="bg-slate-50 border-y border-slate-200 text-slate-600">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Profile ID</th>
-                  <th className="px-4 py-3 font-semibold">Name / Contact</th>
-                  <th className="px-4 py-3 font-semibold">Category / Status</th>
+                  <th className="px-4 py-3 font-semibold">Membership ID</th>
+                  <th className="px-4 py-3 font-semibold">Member Name &amp; Info</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold text-right">Points</th>
+                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
-                      No profiles found.
+                    <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                      No members found.
                     </td>
                   </tr>
                 ) : (
@@ -112,17 +221,13 @@ export function AdminStudentsPanel({ profiles }: AdminStudentsPanelProps) {
                       profile.id
                     );
                     const subInfo = [
-                      pickFirstString(profile, ["email"]),
-                      pickFirstString(profile, ["phone", "mobile", "mobile_number"]),
                       pickFirstString(profile, ["college_name", "college"]),
+                      pickFirstString(profile, ["village"]),
+                      pickFirstString(profile, ["mobile", "phone", "mobile_number"]),
+                      pickFirstString(profile, ["email"]),
                     ]
                       .filter(Boolean)
                       .join(" • ");
-                    const categoryLabel = pickFirstString(
-                      profile,
-                      ["membership_type", "category", "role"],
-                      "PROFILE"
-                    );
                     const statusLabel = pickFirstString(profile, ["status"]);
                     const pointsVal = pickFirstNumber(
                       profile,
@@ -136,7 +241,7 @@ export function AdminStudentsPanel({ profiles }: AdminStudentsPanelProps) {
 
                     return (
                       <tr key={profile.id} className="hover:bg-slate-50/70">
-                        <td className="px-4 py-3 font-mono text-xs text-brand-purple">
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-brand-purple">
                           {pickFirstString(
                             profile,
                             ["membership_id", "member_code"],
@@ -149,13 +254,45 @@ export function AdminStudentsPanel({ profiles }: AdminStudentsPanelProps) {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1.5">
-                            <Badge variant="purpleSoft">{categoryLabel}</Badge>
                             {statusLabel && <Badge variant="outline">{statusLabel}</Badge>}
-                            {isPublished === true && <Badge variant="gold">Published</Badge>}
+                            {isPublished === true ? (
+                              <Badge variant="gold" className="gap-1">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Public
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline">Hidden</Badge>
+                            )}
                           </div>
                         </td>
                         <td className="px-4 py-3 text-right font-bold text-amber-700">
                           {pointsVal}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => toggleLocalMemberPublish(profile.id)}
+                              title={isPublished ? "Hide from Public" : "Publish"}
+                            >
+                              {isPublished ? (
+                                <EyeOff className="h-4 w-4 text-slate-600" />
+                              ) : (
+                                <Eye className="h-4 w-4 text-emerald-600" />
+                              )}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleDelete(profile.id, displayName)}
+                              title="Delete Member"
+                            >
+                              <Trash2 className="h-4 w-4 text-rose-600" />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     );

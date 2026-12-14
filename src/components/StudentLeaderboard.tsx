@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Award,
   Clock,
-  FlaskConical,
-  Info,
   Medal,
   RefreshCw,
   Trophy,
@@ -14,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { DemoPublicStudentRecord } from "@/data/demoStudents";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { buildLeaderboard } from "@/lib/leaderboard";
-import { isSupabaseConfigured } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { LeaderboardEntry } from "@/types/membership";
 
@@ -121,39 +118,21 @@ export function StudentLeaderboard({
           </Button>
         </div>
 
-        <div className="mt-6 space-y-3">
-          {isSupabaseConfigured ? (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-              <span className="font-medium">
-                Live leaderboard RPC (`get_public_student_leaderboard`) is not available in
-                the existing Supabase public API yet — displaying TEMPORARY DEMO DATA
-                without exposing private `profiles` records.
-              </span>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-              <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-              <span className="font-medium">{t.leaderboardSection.demoBanner}</span>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
-            <div className="inline-flex items-center gap-1.5 font-semibold text-brand-navy">
-              <Users className="h-3.5 w-3.5 text-brand-purple" />
-              <span>
-                {t.leaderboardSection.totalPublishedLabel}: {leaderboard.length}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
-                {t.leaderboardSection.autoRefreshLabel}
-              </span>
-              <span>
-                {t.leaderboardSection.lastUpdatedLabel}: {lastUpdated.toLocaleTimeString()}
-              </span>
-            </div>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+          <div className="inline-flex items-center gap-1.5 font-semibold text-brand-navy">
+            <Users className="h-3.5 w-3.5 text-brand-purple" />
+            <span>
+              {t.leaderboardSection.totalPublishedLabel}: {leaderboard.length}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5 text-slate-400" />
+              {t.leaderboardSection.autoRefreshLabel}
+            </span>
+            <span>
+              {t.leaderboardSection.lastUpdatedLabel}: {lastUpdated.toLocaleTimeString()}
+            </span>
           </div>
         </div>
 

@@ -1,14 +1,16 @@
 import { useSearchParams } from "react-router-dom";
 import { StudentLeaderboard } from "@/components/StudentLeaderboard";
-import { DEMO_STUDENTS } from "@/data/demoStudents";
+import { toPublicStudentRecords, useLocalShopStore } from "@/lib/store/localShopStore";
 
 export function LeaderboardPage() {
   const [searchParams] = useSearchParams();
   const highlightedStudentId = searchParams.get("highlight");
+  const { members } = useLocalShopStore();
+  const publicStudents = toPublicStudentRecords(members);
 
   return (
     <StudentLeaderboard
-      students={DEMO_STUDENTS}
+      students={publicStudents}
       highlightedStudentId={highlightedStudentId}
     />
   );

@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-  Printer,
-  Send,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Printer, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { SHOP_CONFIG } from "@/config/shopConfig";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { isSupabaseConfigured } from "@/lib/supabase";
+import { addLocalOrder, LocalOrderRecord } from "@/lib/store/localShopStore";
 import { ServiceType } from "@/types/membership";
 
 export function OrdersPage() {
@@ -35,7 +29,7 @@ export function OrdersPage() {
   const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery">("pickup");
   const [instructions, setInstructions] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [previewSuccess, setPreviewSuccess] = useState(false);
+  const [submittedOrder, setSubmittedOrder] = useState<LocalOrderRecord | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,12 +44,31 @@ export function OrdersPage() {
       pages < 1
     ) {
       setErrorMsg(t.orderSection.validationError);
-      setPreviewSuccess(false);
+      setSubmittedOrder(null);
       return;
     }
 
     setErrorMsg(null);
-    setPreviewSuccess(true);
+    const created = addLocalOrder({
+      studentName,
+      collegeName,
+      mobileNumber: cleanedMobile,
+      serviceType,
+      pagesCount: pages,
+      printColor,
+      printSide,
+      bindingRequired,
+      deliveryMethod,
+      instructions,
+    });
+
+    setSubmittedOrder(created);
+    setStudentName("");
+    setCollegeName("");
+    setMobileNumber("");
+    setPagesCount("10");
+    setBindingRequired(false);
+    setInstructions("");
   };
 
   return (
@@ -124,9 +137,7 @@ export function OrdersPage() {
                 {t.orderSection.formTitle}
               </CardTitle>
               <CardDescription>
-                {isSupabaseConfigured
-                  ? "Public order API (`submit_xerox_order`) is not enabled in the existing database yet — form validation works in preview mode without writing to the database."
-                  : t.orderSection.phase9Note}
+                Submit your Xerox or printing request directly to the shop order queue.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -325,15 +336,20 @@ export function OrdersPage() {
                   </div>
                 )}
 
-                {previewSuccess && (
-                  <div className="rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm text-brand-purpleDark flex items-start gap-2.5">
-                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand-purple" />
-                    <div>
-                      <p className="font-bold">{t.orderSection.previewSubmittedTitle}</p>
-                      <p className="mt-1 text-slate-700">
-                        {isSupabaseConfigured
-                          ? "Validated! Online order submission (`submit_xerox_order`) is disabled until the database RPC is added. Please visit or contact the shop counter directly."
-                          : t.orderSection.previewSubmittedDesc}
+                {submittedOrder && (
+                  <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-4 text-sm text-emerald-950 flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                    <div className="space-y-1">
+                      <p className="font-bold">Order Submitted!</p>
+                      <p>
+                        Order ID:{" "}
+                        <span className="font-mono font-bold">
+                          {submittedOrder.order_code}
+                        </span>{" "}
+                        • Status: <strong>{submittedOrder.order_status}</strong>
+                      </p>
+                      <p className="text-xs text-emerald-800">
+                        Pay directly at the shop counter via Cash or UPI.
                       </p>
                     </div>
                   </div>
@@ -341,7 +357,7 @@ export function OrdersPage() {
 
                 <Button type="submit" size="lg" className="w-full">
                   <Send className="h-4 w-4" />
-                  <span>{t.orderSection.fields.submitBtn}</span>
+                  <span>Submit Order</span>
                 </Button>
               </form>
             </CardContent>

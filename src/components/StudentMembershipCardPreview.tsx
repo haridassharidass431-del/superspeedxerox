@@ -1,4 +1,4 @@
-import { Crown, GraduationCap, QrCode } from "lucide-react";
+import { Crown, UserRound, QrCode } from "lucide-react";
 import { MembershipCategoryConfig, MembershipDesignTheme } from "@/types/membership";
 import { cn } from "@/lib/utils";
 
@@ -64,7 +64,7 @@ export function StudentMembershipCardPreview({
         </div>
 
         <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-white/10 px-3 py-1 text-xs font-semibold text-amber-200">
-          <GraduationCap className="h-3.5 w-3.5 text-amber-300" />
+          <UserRound className="h-3.5 w-3.5 text-amber-300" />
           <span>{category.membershipName}</span>
         </div>
       </div>

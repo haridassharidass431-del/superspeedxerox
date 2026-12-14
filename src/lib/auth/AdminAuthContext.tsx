@@ -1,109 +1,75 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import type { User } from "@supabase/supabase-js";
-import { checkUserIsActiveAdmin } from "@/lib/api/supabaseService";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import React, { createContext, useContext, useEffect, useState } from "react";
+
+const LOCAL_SESSION_KEY = "ssx_local_admin_session";
+const EXPECTED_USER_SHA256 =
+  "2bff1f37c7fba360247ba3da320b86acb0752181b5f785f1077a008ade69f077";
+const EXPECTED_PASS_SHA256 =
+  "ddbccecb6dcfd976c867a551d22fb65254e2f4c665ebae069eac181afb69641c";
+
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 interface AdminAuthContextValue {
-  user: User | null;
+  adminLabel: string | null;
   isAdmin: boolean;
   isLoading: boolean;
-  isConfigured: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  signIn: (username: string, password: string) => Promise<void>;
+  signOut: () => void;
 }
 
 const AdminAuthContext = createContext<AdminAuthContextValue | undefined>(undefined);
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [adminLabel, setAdminLabel] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const syncUserAdminRole = useCallback(async (currentUser: User | null) => {
-    if (!currentUser) {
-      setUser(null);
-      setIsAdmin(false);
-      setIsLoading(false);
-      return;
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.sessionStorage.getItem(LOCAL_SESSION_KEY) === "1"
+    ) {
+      setAdminLabel("superspeedxerox@gmail.com");
+      setIsAdmin(true);
     }
-
-    setUser(currentUser);
-    const activeAdmin = await checkUserIsActiveAdmin(currentUser.id);
-    setIsAdmin(activeAdmin);
     setIsLoading(false);
   }, []);
 
-  useEffect(() => {
-    if (!supabase || !isSupabaseConfigured) {
-      setIsLoading(false);
-      return;
+  const signIn = async (username: string, password: string) => {
+    const trimmedUser = username.trim().toLowerCase();
+    const [userHash, passHash] = await Promise.all([
+      sha256Hex(trimmedUser),
+      sha256Hex(password),
+    ]);
+
+    if (userHash !== EXPECTED_USER_SHA256 || passHash !== EXPECTED_PASS_SHA256) {
+      throw new Error("Invalid admin username or password.");
     }
 
-    let mounted = true;
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      void syncUserAdminRole(data.session?.user ?? null);
-    });
-
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
-      void syncUserAdminRole(session?.user ?? null);
-    });
-
-    return () => {
-      mounted = false;
-      subscription.subscription.unsubscribe();
-    };
-  }, [syncUserAdminRole]);
-
-  const signIn = async (email: string, password: string) => {
-    if (!supabase || !isSupabaseConfigured) {
-      throw new Error(
-        "Supabase environment variables (VITE_SUPABASE_URL & VITE_SUPABASE_PUBLISHABLE_KEY) are not configured yet."
-      );
-    }
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    if (!data.user) {
-      throw new Error("Authentication failed.");
-    }
-
-    const activeAdmin = await checkUserIsActiveAdmin(data.user.id);
-    if (!activeAdmin) {
-      await supabase.auth.signOut();
-      setUser(null);
-      setIsAdmin(false);
-      throw new Error("Access denied: This account is not registered as an active administrator.");
-    }
-
-    setUser(data.user);
+    window.sessionStorage.setItem(LOCAL_SESSION_KEY, "1");
+    setAdminLabel("superspeedxerox@gmail.com");
     setIsAdmin(true);
   };
 
-  const signOut = async () => {
-    if (supabase) {
-      await supabase.auth.signOut();
+  const signOut = () => {
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem(LOCAL_SESSION_KEY);
     }
-    setUser(null);
+    setAdminLabel(null);
     setIsAdmin(false);
   };
 
   return (
     <AdminAuthContext.Provider
       value={{
-        user,
+        adminLabel,
         isAdmin,
         isLoading,
-        isConfigured: isSupabaseConfigured,
         signIn,
         signOut,
       }}

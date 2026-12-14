@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeft,
-  Info,
   Loader2,
   Lock,
   ShieldCheck,
@@ -23,9 +22,9 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 export function AdminLoginPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const { isAdmin, isLoading, isConfigured, signIn } = useAdminAuth();
+  const { isAdmin, isLoading, signIn } = useAdminAuth();
 
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -42,7 +41,7 @@ export function AdminLoginPage() {
     setSubmitting(true);
 
     try {
-      await signIn(email, password);
+      await signIn(username, password);
       navigate("/admin/dashboard", { replace: true });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Login failed.");
@@ -71,17 +70,6 @@ export function AdminLoginPage() {
         </CardHeader>
 
         <CardContent className="space-y-6">
-          {!isConfigured && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-              <span>
-                Supabase connection pending: add <code>VITE_SUPABASE_URL</code> and{" "}
-                <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (or{" "}
-                <code>VITE_SUPABASE_ANON_KEY</code>) to <code>.env.local</code>.
-              </span>
-            </div>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label
@@ -92,10 +80,11 @@ export function AdminLoginPage() {
               </label>
               <input
                 id="admin-username"
-                type="email"
+                type="text"
+                autoComplete="username"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 placeholder={t.adminLogin.usernamePlaceholder}
                 className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-brand-purple focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
               />
@@ -111,6 +100,7 @@ export function AdminLoginPage() {
               <input
                 id="admin-password"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

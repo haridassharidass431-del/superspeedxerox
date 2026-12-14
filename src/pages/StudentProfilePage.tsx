@@ -6,13 +6,15 @@ import { StudentPointsLookup } from "@/components/StudentPointsLookup";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { getActiveMembershipCategories } from "@/config/membershipCategories";
-import { DEMO_STUDENTS } from "@/data/demoStudents";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { toPublicStudentRecords, useLocalShopStore } from "@/lib/store/localShopStore";
 import { PublicStudentPointsResult } from "@/types/membership";
 
 export function StudentProfilePage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const { members } = useLocalShopStore();
+  const publicStudents = toPublicStudentRecords(members);
   const [activeStudent, setActiveStudent] = useState<
     (PublicStudentPointsResult & { rank: number }) | null
   >(null);
@@ -101,7 +103,7 @@ export function StudentProfilePage() {
                       <p className="text-xs font-bold text-amber-200">
                         {activeStudent
                           ? activeStudent.membershipType
-                          : studentCategory?.membershipName ?? "STUDENT MEMBERSHIP"}
+                          : studentCategory?.membershipName ?? "MEMBERSHIP"}
                       </p>
                     </div>
                     <div>
@@ -147,7 +149,7 @@ export function StudentProfilePage() {
 
       {/* Reused Phase 2 Student Points Lookup */}
       <StudentPointsLookup
-        students={DEMO_STUDENTS}
+        students={publicStudents}
         onViewLeaderboard={handleViewLeaderboard}
         onActiveStudentChange={setActiveStudent}
       />

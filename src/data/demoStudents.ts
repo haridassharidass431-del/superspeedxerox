@@ -1,7 +1,7 @@
 export interface DemoPublicStudentRecord {
   studentId: string;
   studentName: string;
-  membershipType: "STUDENT MEMBERSHIP";
+  membershipType: "MEMBERSHIP";
   points: number;
   status: "APPROVED" | "HIDDEN";
   published: boolean;
@@ -19,65 +19,65 @@ export interface DemoPublicStudentRecord {
  */
 export const DEMO_STUDENTS: DemoPublicStudentRecord[] = [
   {
-    studentId: "SSX-STD-0001",
+    studentId: "SSX-MEM-0001",
     studentName: "Arun Kumar",
-    membershipType: "STUDENT MEMBERSHIP",
+    membershipType: "MEMBERSHIP",
     points: 500,
     status: "APPROVED",
     published: true,
   },
   {
-    studentId: "SSX-STD-0002",
+    studentId: "SSX-MEM-0002",
     studentName: "Priya Dharshini",
-    membershipType: "STUDENT MEMBERSHIP",
+    membershipType: "MEMBERSHIP",
     points: 350,
     status: "APPROVED",
     published: true,
   },
   {
-    studentId: "SSX-STD-0003",
+    studentId: "SSX-MEM-0003",
     studentName: "Divya Bharathi",
-    membershipType: "STUDENT MEMBERSHIP",
+    membershipType: "MEMBERSHIP",
     points: 350,
     status: "APPROVED",
     published: true,
   },
   {
-    studentId: "SSX-STD-0004",
+    studentId: "SSX-MEM-0004",
     studentName: "Karthik Raja",
-    membershipType: "STUDENT MEMBERSHIP",
+    membershipType: "MEMBERSHIP",
     points: 250,
     status: "APPROVED",
     published: true,
   },
   {
-    studentId: "SSX-STD-0005",
+    studentId: "SSX-MEM-0005",
     studentName: "Surya Prakash",
-    membershipType: "STUDENT MEMBERSHIP",
+    membershipType: "MEMBERSHIP",
     points: 200,
     status: "APPROVED",
     published: true,
   },
   {
-    studentId: "SSX-STD-0006",
+    studentId: "SSX-MEM-0006",
     studentName: "Meenakshi Sundaram",
-    membershipType: "STUDENT MEMBERSHIP",
+    membershipType: "MEMBERSHIP",
     points: 140,
     status: "APPROVED",
     published: true,
   },
   {
-    studentId: "SSX-STD-0007",
+    studentId: "SSX-MEM-0007",
     studentName: "Vigneshwaran S",
-    membershipType: "STUDENT MEMBERSHIP",
+    membershipType: "MEMBERSHIP",
     points: 90,
     status: "APPROVED",
     published: true,
   },
   {
-    studentId: "SSX-STD-0008",
-    studentName: "Hidden Test Student",
-    membershipType: "STUDENT MEMBERSHIP",
+    studentId: "SSX-MEM-0008",
+    studentName: "Hidden Test Member",
+    membershipType: "MEMBERSHIP",
     points: 999,
     status: "HIDDEN",
     published: false,

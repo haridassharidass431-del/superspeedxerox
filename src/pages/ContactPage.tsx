@@ -34,7 +34,14 @@ export function ContactPage() {
               <CardTitle className="text-base">{t.contactSection.phoneLabel}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-slate-600">
-              {t.contactSection.phoneValue}
+              <a
+                href="https://wa.me/917094533248"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-brand-purple hover:text-brand-purpleDark"
+              >
+                {t.contactSection.phoneValue}
+              </a>
             </CardContent>
           </Card>
 

@@ -2,7 +2,7 @@ export type MembershipDesignTheme = "purple-gold" | "navy-gold" | "emerald-gold"
 
 /**
  * Scalable membership category definition.
- * First release activates only STUDENT MEMBERSHIP (`active: true`).
+ * The first release activates the general MEMBERSHIP card (`active: true`).
  * General Membership and Business Membership remain inactive until enabled by Admin.
  */
 export interface MembershipCategoryConfig {
@@ -38,10 +38,16 @@ export interface LeaderboardEntry {
 
 export type ServiceType =
   | "Xerox"
+  | "Printout – ₹0.75 / Page"
   | "Black & White Printing"
   | "Colour Printing"
+  | "Online Services"
+  | "Project Works"
+  | "College Record"
   | "Scanning"
   | "Document Printing"
   | "Binding"
+  | "Spiral Binding – ₹25"
   | "Lamination"
-  | "Photo Printing";
+  | "Photo Printing"
+  | "TNPSC / TNUSRB Exam Materials";

@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 import { useAdminAuth } from "@/lib/auth/AdminAuthContext";
 
 export function RequireAdmin({ children }: { children: React.ReactNode }) {
-  const { user, isAdmin, isLoading } = useAdminAuth();
+  const { isAdmin, isLoading } = useAdminAuth();
 
   if (isLoading) {
     return (
@@ -13,7 +13,7 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!user || !isAdmin) {
+  if (!isAdmin) {
     return <Navigate to="/admin/login" replace />;
   }
 

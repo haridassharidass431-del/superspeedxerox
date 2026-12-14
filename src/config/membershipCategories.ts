@@ -2,20 +2,20 @@ import { MembershipCategoryConfig } from "@/types/membership";
 
 /**
  * First Release Configuration:
- * Only STUDENT MEMBERSHIP is active (`active: true`).
+ * Only MEMBERSHIP is active (`active: true`).
  * GENERAL MEMBERSHIP and BUSINESS MEMBERSHIP are prepared for future Admin activation.
  */
 export const MEMBERSHIP_CATEGORIES: MembershipCategoryConfig[] = [
   {
-    id: "cat-student",
-    key: "STUDENT",
-    membershipName: "STUDENT MEMBERSHIP",
+    id: "cat-member",
+    key: "GENERAL",
+    membershipName: "MEMBERSHIP",
     cardTitle: "SUPER SPEED XEROX",
-    cardHeading: "STUDENT MEMBERSHIP",
+    cardHeading: "MEMBERSHIP",
     designTheme: "purple-gold",
-    idPrefix: "SSX-STD",
+    idPrefix: "SSX-MEM",
     active: true,
-    description: "Official student loyalty & points membership for Tamil Nadu students.",
+    description: "Official loyalty & points membership for SUPER SPEED XEROX customers.",
   },
   {
     id: "cat-general",

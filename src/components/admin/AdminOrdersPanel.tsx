@@ -1,95 +1,121 @@
-import { Info, Printer } from "lucide-react";
+import { Printer, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { OrderRow, pickFirstNumber, pickFirstString } from "@/types/database";
+import {
+  deleteLocalOrder,
+  LocalOrderRecord,
+  updateLocalOrderStatus,
+} from "@/lib/store/localShopStore";
+import { OrderStatus } from "@/types/database";
 
 interface AdminOrdersPanelProps {
-  orders: OrderRow[];
+  orders: LocalOrderRecord[];
 }
 
+const ORDER_STATUSES: OrderStatus[] = [
+  "NEW",
+  "ACCEPTED",
+  "PROCESSING",
+  "READY",
+  "COMPLETED",
+  "REJECTED",
+];
+
 export function AdminOrdersPanel({ orders }: AdminOrdersPanelProps) {
+  const handleDelete = (order: LocalOrderRecord) => {
+    const ok = window.confirm(
+      `Delete order ${order.order_code} from ${order.student_name}?`
+    );
+    if (!ok) return;
+    deleteLocalOrder(order.id);
+  };
+
   return (
     <Card>
-      <CardHeader className="space-y-3">
+      <CardHeader>
         <CardTitle className="text-lg text-brand-navy flex items-center gap-2">
           <Printer className="h-5 w-5 text-brand-purple" />
-          <span>Existing Orders ({orders.length})</span>
+          <span>Xerox &amp; Printing Orders ({orders.length})</span>
         </CardTitle>
-
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          <span>
-            Connected to existing <code>orders</code> table in safe read-only mode. Order
-            status updates are disabled until exact status column &amp; enum values are
-            verified.
-          </span>
-        </div>
       </CardHeader>
-
       <CardContent className="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
+          <table className="w-full min-w-[780px] text-left text-xs sm:text-sm">
             <thead className="bg-slate-50 border-y border-slate-200 text-slate-600">
               <tr>
-                <th className="px-4 py-3 font-semibold">Order ID / Code</th>
-                <th className="px-4 py-3 font-semibold">Customer / Member</th>
-                <th className="px-4 py-3 font-semibold">Amount / Details</th>
+                <th className="px-4 py-3 font-semibold">Order ID / Date</th>
+                <th className="px-4 py-3 font-semibold">Customer</th>
+                <th className="px-4 py-3 font-semibold">Print Details</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-4 py-3 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {orders.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
-                    No orders found.
+                  <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                    No Xerox orders submitted yet. Orders submitted on /orders appear here.
                   </td>
                 </tr>
               ) : (
-                orders.map((order) => {
-                  const code = pickFirstString(
-                    order,
-                    ["order_code", "bill_number", "order_number"],
-                    order.id.slice(0, 8)
-                  );
-                  const created = pickFirstString(order, ["created_at"]);
-                  const customer = pickFirstString(
-                    order,
-                    ["student_name", "customer_name", "profile_id", "user_id"],
-                    "—"
-                  );
-                  const status = pickFirstString(
-                    order,
-                    ["order_status", "status"],
-                    "RECORDED"
-                  );
-                  const amount = pickFirstNumber(
-                    order,
-                    ["final_amount", "total_amount", "amount", "final_price"],
-                    0
-                  );
-
-                  return (
-                    <tr key={order.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-brand-purple">
-                        {code}
-                        {created && (
-                          <p className="mt-0.5 font-sans font-normal text-[11px] text-slate-400">
-                            {new Date(created).toLocaleDateString()}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-brand-navy">
-                        {customer}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-600">
-                        {amount > 0 ? `₹${amount}` : pickFirstString(order, ["service_type"], "—")}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant="outline">{status}</Badge>
-                      </td>
-                    </tr>
-                  );
-                })
+                orders.map((order) => (
+                  <tr key={order.id} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-xs font-bold text-brand-purple">
+                        {order.order_code}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {new Date(order.created_at).toLocaleString()}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-brand-navy">{order.student_name}</p>
+                      <p className="text-xs text-slate-500">
+                        {order.college_name} • {order.mobile_number}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="purpleSoft">{order.service_type}</Badge>
+                        <span className="text-xs font-medium text-slate-700">
+                          {order.pages_count} pages • {order.print_color} • {order.print_side}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        {order.delivery_method}
+                        {order.binding_required ? " • Binding" : ""}
+                        {order.instructions ? ` • ${order.instructions}` : ""}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <select
+                        value={order.order_status}
+                        onChange={(e) =>
+                          updateLocalOrderStatus(order.id, e.target.value as OrderStatus)
+                        }
+                        className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-brand-navy"
+                      >
+                        {ORDER_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDelete(order)}
+                        title="Delete Order"
+                      >
+                        <Trash2 className="h-4 w-4 text-rose-600" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>

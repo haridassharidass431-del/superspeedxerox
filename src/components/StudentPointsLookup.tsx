@@ -2,8 +2,6 @@ import { useState } from "react";
 import {
   AlertTriangle,
   Award,
-  FlaskConical,
-  Info,
   Search,
   ShieldCheck,
   Trophy,
@@ -15,7 +13,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { DemoPublicStudentRecord } from "@/data/demoStudents";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { searchPublishedStudents } from "@/lib/leaderboard";
-import { isSupabaseConfigured } from "@/lib/supabase";
 import { PublicStudentPointsResult } from "@/types/membership";
 
 interface StudentPointsLookupProps {
@@ -24,7 +21,7 @@ interface StudentPointsLookupProps {
   onActiveStudentChange?: (student: (PublicStudentPointsResult & { rank: number }) | null) => void;
 }
 
-const DEMO_QUICK_QUERIES = ["Arun Kumar", "Priya", "SSX-STD-0004"];
+const QUICK_QUERIES = ["Arun Kumar", "Priya", "SSX-MEM-0004"];
 
 export function StudentPointsLookup({
   students,
@@ -85,22 +82,6 @@ export function StudentPointsLookup({
 
         <Card className="mt-8 border-2 border-brand-purple/20 shadow-md">
           <CardContent className="p-6 sm:p-8 space-y-5">
-            {isSupabaseConfigured ? (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                <span className="font-medium">
-                  Public live lookup (`search_public_students` RPC) is not enabled in the
-                  existing Supabase API yet — showing clearly labelled TEMPORARY DEMO DATA
-                  safely so no private profile data is exposed.
-                </span>
-              </div>
-            ) : (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                <span className="font-medium">{t.pointsSection.demoBanner}</span>
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -148,7 +129,7 @@ export function StudentPointsLookup({
               <span className="font-semibold text-slate-500">
                 {t.pointsSection.quickTryLabel}
               </span>
-              {DEMO_QUICK_QUERIES.map((sample) => (
+              {QUICK_QUERIES.map((sample) => (
                 <button
                   key={sample}
                   type="button"

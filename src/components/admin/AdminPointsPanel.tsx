@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Coins, History, Loader2 } from "lucide-react";
+import { Coins, History } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { adminAdjustStudentPoints } from "@/lib/api/supabaseService";
+import { adjustLocalMemberPoints } from "@/lib/store/localShopStore";
 import {
   pickFirstNumber,
   pickFirstString,
@@ -14,76 +14,63 @@ import {
 interface AdminPointsPanelProps {
   profiles: ProfileRow[];
   transactions: PointsTransactionRow[];
-  onRefresh: () => Promise<void>;
 }
 
-export function AdminPointsPanel({
-  profiles,
-  transactions,
-  onRefresh,
-}: AdminPointsPanelProps) {
+export function AdminPointsPanel({ profiles, transactions }: AdminPointsPanelProps) {
   const [selectedStudentId, setSelectedStudentId] = useState(profiles[0]?.id ?? "");
   const [mode, setMode] = useState<"ADD" | "DEDUCT">("ADD");
   const [amount, setAmount] = useState("10");
   const [reason, setReason] = useState("");
   const [notes, setNotes] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
   );
 
-  const effectiveStudentId = selectedStudentId || profiles[0]?.id || "";
+  const effectiveStudentId = profiles.some((p) => p.id === selectedStudentId)
+    ? selectedStudentId
+    : profiles[0]?.id || "";
 
-  const handleAdjust = async (e: React.FormEvent) => {
+  const handleAdjust = (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
 
     const parsed = Math.trunc(Number(amount));
     if (!effectiveStudentId) {
-      setFeedback({ type: "err", text: "Please select a member profile first." });
+      setFeedback({ type: "err", text: "Please select a member first." });
       return;
     }
     if (!Number.isFinite(parsed) || parsed <= 0) {
       setFeedback({ type: "err", text: "Enter a positive points amount (> 0)." });
       return;
     }
-    if (reason.trim().length < 3) {
+    if (reason.trim().length < 2) {
       setFeedback({
         type: "err",
-        text: "Please enter a clear reason (minimum 3 characters).",
+        text: "Please enter a clear reason (e.g. Xerox Bill).",
       });
       return;
     }
 
     const delta = mode === "DEDUCT" ? -Math.abs(parsed) : Math.abs(parsed);
-    const idempotencyKey =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `ssx-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
-    setSubmitting(true);
     try {
-      await adminAdjustStudentPoints({
-        p_student_id: effectiveStudentId,
-        p_delta: delta,
-        p_reason: reason.trim(),
-        p_notes: notes.trim() || null,
-        p_idempotency_key: idempotencyKey,
+      adjustLocalMemberPoints({
+        memberId: effectiveStudentId,
+        delta,
+        reason: reason.trim(),
+        notes: notes.trim(),
       });
       setReason("");
       setNotes("");
       setFeedback({
         type: "ok",
-        text: "Points updated via existing `admin_adjust_points` RPC.",
+        text: `Points ${delta > 0 ? `+${delta}` : delta} updated & saved to Points History!`,
       });
-      await onRefresh();
     } catch (err) {
       setFeedback({
         type: "err",
-        text: err instanceof Error ? err.message : "Failed to adjust points.",
+        text: err instanceof Error ? err.message : "Failed to update points.",
       });
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -93,7 +80,7 @@ export function AdminPointsPanel({
         <CardHeader>
           <CardTitle className="text-lg text-brand-navy flex items-center gap-2">
             <Coins className="h-5 w-5 text-amber-600" />
-            <span>Adjust Points (`admin_adjust_points` RPC)</span>
+            <span>Add / Deduct Member Points</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -105,7 +92,7 @@ export function AdminPointsPanel({
                 className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
               >
                 {profiles.length === 0 ? (
-                  <option value="">No profiles available</option>
+                  <option value="">No members available</option>
                 ) : (
                   profiles.map((p) => {
                     const label = pickFirstString(
@@ -141,7 +128,7 @@ export function AdminPointsPanel({
                 min={1}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="Points (p_delta)"
+                placeholder="Points"
                 className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
               />
 
@@ -149,7 +136,7 @@ export function AdminPointsPanel({
                 type="text"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Reason (p_reason) *"
+                placeholder="Reason (e.g. Xerox Bill #104) *"
                 className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
               />
 
@@ -157,7 +144,7 @@ export function AdminPointsPanel({
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Notes (p_notes, optional)"
+                placeholder="Notes (optional)"
                 className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
               />
             </div>
@@ -174,8 +161,7 @@ export function AdminPointsPanel({
               </div>
             )}
 
-            <Button type="submit" disabled={submitting || profiles.length === 0}>
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="submit" disabled={profiles.length === 0}>
               <span>Apply Points Update</span>
             </Button>
           </form>
@@ -196,7 +182,7 @@ export function AdminPointsPanel({
               <thead className="bg-slate-50 border-y border-slate-200 text-slate-600">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Date</th>
-                  <th className="px-4 py-3 font-semibold">Member / ID</th>
+                  <th className="px-4 py-3 font-semibold">Member</th>
                   <th className="px-4 py-3 font-semibold">Delta</th>
                   <th className="px-4 py-3 font-semibold">Reason</th>
                   <th className="px-4 py-3 font-semibold">Notes</th>
@@ -212,11 +198,12 @@ export function AdminPointsPanel({
                 ) : (
                   transactions.map((tx) => {
                     const createdAt = pickFirstString(tx, ["created_at"]);
-                    const memberId = pickFirstString(
+                    const memberName = pickFirstString(
                       tx,
-                      ["student_id", "profile_id", "user_id"],
+                      ["student_name", "student_id", "profile_id", "user_id"],
                       "—"
                     );
+                    const memberId = pickFirstString(tx, ["student_id"]);
                     const delta = pickFirstNumber(
                       tx,
                       ["delta", "points_change", "points", "amount"],
@@ -230,8 +217,13 @@ export function AdminPointsPanel({
                         <td className="px-4 py-3 text-xs text-slate-500">
                           {createdAt ? new Date(createdAt).toLocaleString() : "—"}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-brand-navy">
-                          {memberId}
+                        <td className="px-4 py-3 font-medium text-brand-navy">
+                          {memberName}
+                          {memberId && memberId !== memberName && (
+                            <span className="ml-1.5 font-mono text-xs text-slate-500">
+                              ({memberId})
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant={delta >= 0 ? "purpleSoft" : "outline"}>

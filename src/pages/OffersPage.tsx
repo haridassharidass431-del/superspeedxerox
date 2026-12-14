@@ -1,70 +1,31 @@
-import { useEffect, useState } from "react";
 import {
-  AlertTriangle,
   Award,
   Gift,
   GraduationCap,
   Layers,
-  Loader2,
   Printer,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fetchPublicOffers } from "@/lib/api/supabaseService";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { isSupabaseConfigured } from "@/lib/supabase";
-import { OfferRow, pickFirstString } from "@/types/database";
+import { useLocalShopStore } from "@/lib/store/localShopStore";
 
 export function OffersPage() {
   const { t } = useLanguage();
-  const [liveOffers, setLiveOffers] = useState<OfferRow[] | null>(null);
-  const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const { offers } = useLocalShopStore();
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
+  const activeOffers = offers.filter((o) => o.active);
+  const studentOffers = activeOffers
+    .filter((o) => o.category === "STUDENT_OFFER")
+    .map((o) => ({ title: o.title, badge: o.badge, desc: o.description }));
+  const rewardOffers = activeOffers
+    .filter((o) => o.category === "REWARD")
+    .map((o) => ({ title: o.title, tag: o.badge, desc: o.description }));
 
-    let mounted = true;
-    fetchPublicOffers()
-      .then((rows) => {
-        if (!mounted) return;
-        setLiveOffers(rows);
-      })
-      .catch((err) => {
-        if (!mounted) return;
-        setErrorMsg(err instanceof Error ? err.message : "Failed to load offers.");
-      })
-      .finally(() => {
-        if (mounted) setIsLoading(false);
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const mappedDbOffers = (liveOffers ?? []).map((row) => ({
-    title: pickFirstString(row, ["title", "name", "offer_title"], "Student Offer"),
-    badge: pickFirstString(
-      row,
-      ["badge", "discount_label", "offer_type", "category"],
-      "Student Offer"
-    ),
-    desc: pickFirstString(
-      row,
-      ["description", "details", "summary"],
-      "Available at participating SUPER SPEED XEROX shop."
-    ),
-  }));
-
-  const offerCards =
-    isSupabaseConfigured && mappedDbOffers.length > 0
-      ? mappedDbOffers
-      : t.offersSection.cards;
-
-  const rewardCards = t.offersSection.rewards;
+  const offerCards = studentOffers.length > 0 ? studentOffers : t.offersSection.cards;
+  const rewardCards = rewardOffers.length > 0 ? rewardOffers : t.offersSection.rewards;
 
   return (
     <div className="py-12 sm:py-16 bg-slate-50">
@@ -79,42 +40,29 @@ export function OffersPage() {
             <p className="text-slate-600">{t.offersSection.subtitle}</p>
           </div>
 
-          {errorMsg && (
-            <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {isLoading ? (
-            <div className="mt-10 flex justify-center py-8">
-              <Loader2 className="h-7 w-7 animate-spin text-brand-purple" />
-            </div>
-          ) : (
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {offerCards.map((offer, idx) => {
-                const Icon = idx % 3 === 0 ? Sparkles : idx % 3 === 1 ? Printer : Gift;
-                return (
-                  <Card key={`${offer.title}-${idx}`} className="hover:shadow-md border-slate-200">
-                    <CardHeader>
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-purple text-white">
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <Badge variant="gold">{offer.badge}</Badge>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {offerCards.map((offer, idx) => {
+              const Icon = idx % 3 === 0 ? Sparkles : idx % 3 === 1 ? Printer : Gift;
+              return (
+                <Card key={`${offer.title}-${idx}`} className="hover:shadow-md border-slate-200">
+                  <CardHeader>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-purple text-white">
+                        <Icon className="h-5 w-5" />
                       </div>
-                      <CardTitle className="mt-3 text-xl text-brand-navy">
-                        {offer.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-slate-600 leading-relaxed">{offer.desc}</p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
+                      <Badge variant="gold">{offer.badge}</Badge>
+                    </div>
+                    <CardTitle className="mt-3 text-xl text-brand-navy">
+                      {offer.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-slate-600 leading-relaxed">{offer.desc}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
         </div>
 
         {/* Rewards Section */}
