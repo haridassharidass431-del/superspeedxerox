@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Loader2,
   Lock,
-  ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -126,17 +125,6 @@ export function AdminLoginPage() {
             </Button>
           </form>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-navy flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>{t.adminLogin.securityRulesTitle}</span>
-            </p>
-            <ul className="space-y-1.5 text-xs text-slate-600">
-              {t.adminLogin.securityRules.map((rule) => (
-                <li key={rule}>• {rule}</li>
-              ))}
-            </ul>
-          </div>
         </CardContent>
       </Card>
     </div>

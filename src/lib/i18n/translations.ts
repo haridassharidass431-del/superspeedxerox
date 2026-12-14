@@ -168,8 +168,6 @@ export interface TranslationSchema {
     passwordLabel: string;
     passwordPlaceholder: string;
     submitBtn: string;
-    securityRulesTitle: string;
-    securityRules: string[];
     phase5Notice: string;
   };
 }
@@ -394,12 +392,6 @@ export const translations: Record<Language, TranslationSchema> = {
       passwordLabel: "Password",
       passwordPlaceholder: "Enter administrator password",
       submitBtn: "Sign In to Admin Dashboard",
-      securityRulesTitle: "Security Architecture",
-      securityRules: [
-        "Only ONE administrator account is configured — no public admin signup.",
-        "Plain-text password is NEVER stored in frontend React/TypeScript code.",
-        "Verified via SHA-256 credential check with protected browser admin session.",
-      ],
       phase5Notice:
         "Phase 1 Preview: Live admin authentication and dashboard controls will be wired in Phases 3 & 5 using Google Apps Script.",
     },
@@ -623,12 +615,6 @@ export const translations: Record<Language, TranslationSchema> = {
       passwordLabel: "கடவுச்சொல் (Password)",
       passwordPlaceholder: "நிர்வாகி கடவுச்சொல்",
       submitBtn: "Admin Dashboard-இல் உள்நுழைக",
-      securityRulesTitle: "பாதுகாப்பு அமைப்பு",
-      securityRules: [
-        "ஒரே ஒரு Admin கணக்கு மட்டுமே உள்ளது — பொது Admin பதிவு கிடையாது.",
-        "கடவுச்சொல் நேரடியாக frontend கோடில் சேமிக்கப்படாது.",
-        "SHA-256 சரிபார்ப்பு மற்றும் பாதுகாக்கப்பட்ட Admin session மூலம் இயங்கும்.",
-      ],
       phase5Notice:
         "Phase 1 முன்னோட்டம்: நேரடி Admin உள்நுழைவு மற்றும் Dashboard கட்டுப்பாடுகள் Phase 3 & 5-இல் Google Apps Script மூலம் இணைக்கப்படும்.",
     },
