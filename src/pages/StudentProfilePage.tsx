@@ -26,6 +26,28 @@ import { toPublicStudentRecords, useLocalShopStore } from "@/lib/store/localShop
 import { PublicStudentPointsResult } from "@/types/membership";
 
 const SERVICE_CATEGORY_ICONS = [Printer, BookOpen, Laptop, Camera, Truck];
+const SERVICE_CATEGORY_STYLES = [
+  {
+    card: "border-purple-200 from-white to-purple-50/80 hover:border-purple-300 hover:shadow-purple-100",
+    icon: "bg-purple-100 text-brand-purple",
+  },
+  {
+    card: "border-sky-200 from-white to-sky-50/80 hover:border-sky-300 hover:shadow-sky-100",
+    icon: "bg-sky-100 text-sky-700",
+  },
+  {
+    card: "border-emerald-200 from-white to-emerald-50/80 hover:border-emerald-300 hover:shadow-emerald-100",
+    icon: "bg-emerald-100 text-emerald-700",
+  },
+  {
+    card: "border-pink-200 from-white to-pink-50/80 hover:border-pink-300 hover:shadow-pink-100",
+    icon: "bg-pink-100 text-pink-700",
+  },
+  {
+    card: "border-amber-200 from-white to-amber-50/80 hover:border-amber-300 hover:shadow-amber-100",
+    icon: "bg-amber-100 text-amber-700",
+  },
+];
 
 export function StudentProfilePage() {
   const { t } = useLanguage();
@@ -164,11 +186,19 @@ export function StudentProfilePage() {
         </div>
       </section>
 
-      <section className="bg-white py-12 sm:py-16">
-        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-gradient-to-b from-purple-50/70 via-white to-amber-50/40 py-12 sm:py-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 top-28 h-64 w-64 rounded-full bg-purple-200/30 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 bottom-20 h-72 w-72 rounded-full bg-amber-200/30 blur-3xl"
+        />
+        <div className="container relative mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-3xl space-y-3 text-center">
             <Badge variant="gold">{t.homeServices.subtitle}</Badge>
-            <h2 className="font-display text-2xl font-extrabold text-brand-navy sm:text-3xl">
+            <h2 className="bg-gradient-to-r from-brand-purple to-amber-600 bg-clip-text font-display text-2xl font-extrabold text-transparent sm:text-3xl">
               {t.homeServices.title}
             </h2>
           </div>
@@ -176,12 +206,17 @@ export function StudentProfilePage() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {t.homeServices.categories.map((category, index) => {
               const Icon = SERVICE_CATEGORY_ICONS[index];
+              const style = SERVICE_CATEGORY_STYLES[index];
               return (
-                <Card key={category.title} className="border-slate-200">
+                <Card
+                  key={category.title}
+                  className={`group service-card-enter border bg-gradient-to-br shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${style.card}`}
+                  style={{ animationDelay: `${index * 90}ms` }}
+                >
                   <CardContent className="p-5">
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-brand-purple">
-                        <Icon className="h-5 w-5" />
+                      <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${style.icon}`}>
+                        <Icon className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
                       </span>
                       <h3 className="font-display text-lg font-bold text-brand-navy">
                         {category.title}
