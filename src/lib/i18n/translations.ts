@@ -10,6 +10,16 @@ export interface TranslationSchema {
     region: string;
     logoSub: string;
   };
+  homeServices: {
+    title: string;
+    subtitle: string;
+    categories: { title: string; items: string[] }[];
+    addressLabel: string;
+    addressValue: string;
+    callLabel: string;
+    whatsappLabel: string;
+    tagline: string;
+  };
   nav: {
     studentProfile: string;
     points: string;
@@ -183,6 +193,65 @@ export const translations: Record<Language, TranslationSchema> = {
         "Check your loyalty points, track your leaderboard rank, preview your digital membership card, and submit Xerox & printing orders easily — no login required.",
       region: "Thiruvarur – 610004",
       logoSub: "THIRUVARUR",
+    },
+    homeServices: {
+      title: "Services Available at Our Shop",
+      subtitle: "SUPER SPEED XEROX – Thiruvarur",
+      categories: [
+        {
+          title: "Printing Services",
+          items: [
+            "Xerox & Printout – ₹0.75 / page",
+            "Bulk Printout",
+            "Colour & Black and White Printing",
+            "TNPSC, TNUSRB & Competitive Exam Book Printing",
+            "School, College & Medical Student Notes Printing",
+          ],
+        },
+        {
+          title: "Binding Services",
+          items: [
+            "Spiral Binding – ₹25",
+            "Book Binding",
+            "Lamination",
+            "School & College Project Printing",
+          ],
+        },
+        {
+          title: "Online Services",
+          items: [
+            "Government Job Applications",
+            "Competitive Exam Applications",
+            "Hall Ticket Download & Print",
+            "Online Application Services",
+            "Bus Ticket Booking",
+          ],
+        },
+        {
+          title: "Photo Services",
+          items: [
+            "Passport Size Photos",
+            "Photo Editing",
+            "Document Scanning",
+            "PDF Editing",
+          ],
+        },
+        {
+          title: "Delivery Services",
+          items: [
+            "Orders via WhatsApp",
+            "Courier Service",
+            "Door Delivery",
+            "Printing Order Delivery Across Tamil Nadu",
+          ],
+        },
+      ],
+      addressLabel: "Address",
+      addressValue:
+        "Kaveri Super Market, 1st Floor, Near Medical College, Thiruvarur – 610004",
+      callLabel: "Call",
+      whatsappLabel: "Order on WhatsApp",
+      tagline: "One stop for all your printing needs!",
     },
     nav: {
       studentProfile: "Member Profile",
@@ -406,6 +475,65 @@ export const translations: Record<Language, TranslationSchema> = {
         "உங்கள் புள்ளிகளை உடனே பார்க்கவும், Leaderboard தரவரிசையைக் காணவும், டிஜிட்டல் உறுப்பினர் அட்டையைப் பார்க்கவும் மற்றும் ஜெராக்ஸ் / பிரிண்டிங் ஆர்டர் செய்யவும் — Login தேவையில்லை.",
       region: "திருவாரூர் – 610004",
       logoSub: "திருவாரூர்",
+    },
+    homeServices: {
+      title: "நமது கடையில் தற்போது வழங்கப்படும் சேவைகள்",
+      subtitle: "SUPER SPEED XEROX – திருவாரூர்",
+      categories: [
+        {
+          title: "பிரிண்டிங் சேவைகள்",
+          items: [
+            "Xerox & Printout – ₹0.75 / பக்கம்",
+            "மொத்த பிரிண்ட்அவுட்",
+            "கலர் மற்றும் கருப்பு-வெள்ளை பிரிண்டிங்",
+            "TNPSC, TNUSRB மற்றும் போட்டித் தேர்வு புத்தகங்கள் பிரிண்டிங்",
+            "பள்ளி, கல்லூரி மற்றும் மருத்துவ மாணவர்களுக்கான Notes Printing",
+          ],
+        },
+        {
+          title: "பைண்டிங் சேவைகள்",
+          items: [
+            "Spiral Binding – ₹25",
+            "Book Binding",
+            "Lamination",
+            "பள்ளி மற்றும் கல்லூரி Project Printing",
+          ],
+        },
+        {
+          title: "ஆன்லைன் சேவைகள்",
+          items: [
+            "அரசு வேலைவாய்ப்பு விண்ணப்பங்கள்",
+            "போட்டித் தேர்வு விண்ணப்பங்கள்",
+            "Hall Ticket Download & Print",
+            "ஆன்லைன் விண்ணப்ப சேவைகள்",
+            "Bus Ticket Booking",
+          ],
+        },
+        {
+          title: "புகைப்பட சேவைகள்",
+          items: [
+            "Passport Size Photo",
+            "Photo Editing",
+            "Document Scanning",
+            "PDF Editing",
+          ],
+        },
+        {
+          title: "டெலிவரி சேவைகள்",
+          items: [
+            "WhatsApp மூலம் ஆர்டர் பெறுதல்",
+            "Courier Service",
+            "Door Delivery",
+            "தமிழ்நாடு முழுவதும் பிரிண்டிங் ஆர்டர்கள் டெலிவரி",
+          ],
+        },
+      ],
+      addressLabel: "முகவரி",
+      addressValue:
+        "காவேரி சூப்பர் மார்க்கெட், முதல் தளம், மருத்துவக் கல்லூரி அருகில், திருவாரூர் – 610004",
+      callLabel: "அழைக்க",
+      whatsappLabel: "WhatsApp-ல் ஆர்டர் செய்ய",
+      tagline: "உங்கள் அனைத்து பிரிண்டிங் தேவைகளுக்கும் ஒரே இடம்!",
     },
     nav: {
       studentProfile: "உறுப்பினர் விவரம்",
