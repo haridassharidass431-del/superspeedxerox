@@ -72,11 +72,14 @@ export function Footer() {
                 <MapPin className="h-3.5 w-3.5 text-amber-400" />
                 <span>{t.brand.region} • ₹</span>
               </li>
+              <li className="pt-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                Our Websites
+              </li>
               <li>
                 <a
                   href="https://artigenceaihub.netlify.app/"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-sm hover:text-amber-300 transition-colors"
                 >
                   Artigence AI Hub
@@ -86,7 +89,7 @@ export function Footer() {
                 <a
                   href="https://haridealersgroup.vercel.app/"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-sm hover:text-amber-300 transition-colors"
                 >
                   Haridealers Group

@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Languages, LayoutDashboard, Lock, Menu, X } from "lucide-react";
+import { Languages, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { useAdminAuth } from "@/lib/auth/AdminAuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { language, toggleLanguage, t } = useLanguage();
-  const { isAdmin } = useAdminAuth();
 
   const navItems = [
     { label: t.nav.studentProfile, to: "/", end: true },
@@ -66,25 +64,6 @@ export function Navbar() {
             <Languages className="h-4 w-4 text-brand-purple" />
             <span>{language === "en" ? "தமிழ்" : "English"}</span>
           </Button>
-
-          <NavLink
-            to={isAdmin ? "/admin/dashboard" : "/admin/login"}
-            className={({ isActive }) =>
-              cn(
-                "inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-all shadow-sm",
-                isActive
-                  ? "bg-brand-purple text-white ring-2 ring-amber-400"
-                  : "bg-brand-navy text-white hover:bg-slate-800"
-              )
-            }
-          >
-            {isAdmin ? (
-              <LayoutDashboard className="h-3.5 w-3.5 text-amber-400" />
-            ) : (
-              <Lock className="h-3.5 w-3.5 text-amber-400" />
-            )}
-            <span>{isAdmin ? "Dashboard" : t.nav.adminLogin}</span>
-          </NavLink>
         </div>
 
         {/* Mobile Controls */}
@@ -136,28 +115,6 @@ export function Navbar() {
               </NavLink>
             ))}
           </nav>
-
-          <div className="mt-4 border-t border-slate-100 pt-4">
-            <NavLink
-              to={isAdmin ? "/admin/dashboard" : "/admin/login"}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                cn(
-                  "flex h-10 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-all shadow-sm",
-                  isActive
-                    ? "bg-brand-purple text-white ring-2 ring-amber-400"
-                    : "bg-brand-navy text-white hover:bg-slate-800"
-                )
-              }
-            >
-              {isAdmin ? (
-                <LayoutDashboard className="h-4 w-4 text-amber-400" />
-              ) : (
-                <Lock className="h-4 w-4 text-amber-400" />
-              )}
-              <span>{isAdmin ? "Admin Dashboard" : t.nav.adminLogin}</span>
-            </NavLink>
-          </div>
         </div>
       )}
     </header>
